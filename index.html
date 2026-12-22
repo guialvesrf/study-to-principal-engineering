@@ -4,13 +4,132 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Trilha de estudo: Staff/Principal Engineer</title>
-  <!-- Tema claro do Docsify (CDN) -->
+  <!-- Define o tema antes de pintar a página (evita "flash" branco): escolha salva ou preferência do sistema -->
+  <script>
+    (function () {
+      var salvo = localStorage.getItem('tema');
+      var escuro = salvo ? salvo === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', escuro ? 'dark' : 'light');
+    })();
+  </script>
+  <!-- Tema base do Docsify (CDN) -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/docsify@4/lib/themes/vue.css">
+  <style>
+    /* ===== Botão de alternar tema ===== */
+    #theme-toggle {
+      position: fixed; top: 10px; right: 14px; z-index: 100;
+      width: 38px; height: 38px; border-radius: 50%;
+      border: 1px solid rgba(128,128,128,.4); background: rgba(128,128,128,.12);
+      font-size: 18px; line-height: 1; cursor: pointer;
+    }
+    #theme-toggle:hover { background: rgba(128,128,128,.25); }
+
+    /* ===== Blocos de código com visual de IDE (barra de janela + nome da linguagem) ===== */
+    .markdown-section pre {
+      position: relative; padding: 0; border-radius: 8px; overflow: hidden;
+      border: 1px solid var(--ide-borda); background: var(--ide-fundo);
+      box-shadow: 0 2px 8px rgba(0,0,0,.12);
+    }
+    .markdown-section pre::before {            /* barra de título: 3 bolinhas + linguagem */
+      content: attr(data-lang);
+      display: block; padding: 8px 14px 8px 70px; text-align: right;
+      font: 600 11px/1.2 Menlo, Monaco, Consolas, monospace; text-transform: uppercase; letter-spacing: .06em;
+      color: var(--ide-barra-texto); background: var(--ide-barra);
+      border-bottom: 1px solid var(--ide-borda);
+      background-image:
+        radial-gradient(circle at 18px 50%, #ff5f57 5px, transparent 5.5px),
+        radial-gradient(circle at 38px 50%, #febc2e 5px, transparent 5.5px),
+        radial-gradient(circle at 58px 50%, #28c840 5px, transparent 5.5px);
+      background-repeat: no-repeat;
+    }
+    .markdown-section pre::after { display: none; } /* rótulo de linguagem original do tema (duplicaria o da barra) */
+    .markdown-section pre > code {
+      display: block; padding: 14px 18px; background: transparent !important;
+      color: var(--ide-texto); font-family: "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+      font-size: 13px; line-height: 1.6; overflow-x: auto;
+    }
+
+    /* Cores de sintaxe (inspiradas em VS Code): Light+ e Dark+ */
+    html { --ide-fundo:#ffffff; --ide-barra:#f3f3f3; --ide-borda:#e0e0e0; --ide-barra-texto:#6b6b6b; --ide-texto:#1f1f1f;
+           --tk-comment:#008000; --tk-keyword:#af00db; --tk-string:#a31515; --tk-number:#098658;
+           --tk-func:#795e26; --tk-type:#267f99; --tk-var:#001080; --tk-punct:#383838; --tk-tag:#800000; --tk-attr:#e50000; }
+    html[data-theme="dark"] { --ide-fundo:#1e1e1e; --ide-barra:#252526; --ide-borda:#3c3c3c; --ide-barra-texto:#9d9d9d; --ide-texto:#d4d4d4;
+           --tk-comment:#6a9955; --tk-keyword:#c586c0; --tk-string:#ce9178; --tk-number:#b5cea8;
+           --tk-func:#dcdcaa; --tk-type:#4ec9b0; --tk-var:#9cdcfe; --tk-punct:#d4d4d4; --tk-tag:#569cd6; --tk-attr:#9cdcfe; }
+    .token.comment, .token.prolog, .token.doctype, .token.cdata { color: var(--tk-comment); font-style: italic; }
+    .token.keyword, .token.atrule, .token.important, .token.boolean, .token.builtin { color: var(--tk-keyword); }
+    .token.string, .token.char, .token.regex, .token.url, .token.attr-value { color: var(--tk-string); }
+    .token.number, .token.constant, .token.symbol { color: var(--tk-number); }
+    .token.function, .token.method { color: var(--tk-func); }
+    .token.class-name, .token.namespace { color: var(--tk-type); }
+    .token.variable, .token.property, .token.parameter { color: var(--tk-var); }
+    .token.punctuation, .token.operator { color: var(--tk-punct); }
+    .token.tag, .token.selector { color: var(--tk-tag); }
+    .token.attr-name { color: var(--tk-attr); }
+
+    /* ===== Modo escuro: sobrescreve as cores do tema Vue ===== */
+    html[data-theme="dark"] body, html[data-theme="dark"] .sidebar,
+    html[data-theme="dark"] .content { background: #15171c; color: #d0d4da; }
+    html[data-theme="dark"] .markdown-section { color: #d0d4da; }
+    html[data-theme="dark"] .markdown-section h1, html[data-theme="dark"] .markdown-section h2,
+    html[data-theme="dark"] .markdown-section h3, html[data-theme="dark"] .markdown-section h4,
+    html[data-theme="dark"] .markdown-section strong { color: #f0f2f5; }
+    html[data-theme="dark"] .markdown-section a.anchor span { color: #f0f2f5; } /* texto dos títulos fica dentro da âncora */
+    html[data-theme="dark"] .markdown-section h2 { border-bottom-color: #2c3038; }
+    html[data-theme="dark"] .sidebar { border-right-color: #2c3038; }
+    html[data-theme="dark"] .sidebar ul li a, html[data-theme="dark"] .app-name-link { color: #b8bec8; }
+    html[data-theme="dark"] .sidebar ul li.active > a { color: #42b983; }
+    html[data-theme="dark"] .sidebar-toggle { background: transparent; }
+    html[data-theme="dark"] .sidebar-toggle span { background-color: #b8bec8; }
+    html[data-theme="dark"] .sidebar .search { border-bottom-color: #2c3038; }
+    html[data-theme="dark"] .search input { background: #1d2027; color: #d0d4da; border-color: #2c3038; }
+    html[data-theme="dark"] .search .results-panel, html[data-theme="dark"] .search .matching-post h2 { color: #d0d4da; }
+    html[data-theme="dark"] .markdown-section code:not(pre code) { background: #262a33; color: #e6b673; }
+    html[data-theme="dark"] .markdown-section blockquote { background: #1d2027; border-left-color: #42b983; color: #b8bec8; }
+    html[data-theme="dark"] .markdown-section table th { background: #1d2027; }
+    html[data-theme="dark"] .markdown-section th, html[data-theme="dark"] .markdown-section td,
+    html[data-theme="dark"] .markdown-section tr { border-color: #2c3038; background-color: transparent; }
+    html[data-theme="dark"] .markdown-section tr:nth-child(2n) { background-color: #1a1d23; }
+    html[data-theme="dark"] .markdown-section hr { border-bottom-color: #2c3038; }
+    html[data-theme="dark"] .mermaid { background: transparent; }
+  </style>
 </head>
 <body>
+  <button id="theme-toggle" type="button" aria-label="Alternar modo claro/escuro" title="Alternar modo claro/escuro"></button>
   <div id="app">Carregando a trilha...</div>
 
   <script>
+    // Tema atual ('light' ou 'dark')
+    function temaAtual() { return document.documentElement.getAttribute('data-theme'); }
+
+    // Inicializa o Mermaid com o tema do site
+    function iniciarMermaid() {
+      mermaid.initialize({ startOnLoad: false, theme: temaAtual() === 'dark' ? 'dark' : 'default' });
+    }
+
+    // Redesenha os diagramas já exibidos (usa o texto original guardado em data-src)
+    function redesenharDiagramas() {
+      iniciarMermaid();
+      document.querySelectorAll('.mermaid[data-src]').forEach(function (el) {
+        el.removeAttribute('data-processed');
+        el.textContent = el.getAttribute('data-src');
+      });
+      mermaid.run({ querySelector: '.mermaid' });
+    }
+
+    // Botão: alterna o tema, salva a escolha e atualiza os diagramas
+    function atualizarBotao() {
+      document.getElementById('theme-toggle').textContent = temaAtual() === 'dark' ? '☀️' : '🌙';
+    }
+    document.getElementById('theme-toggle').addEventListener('click', function () {
+      var novo = temaAtual() === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', novo);
+      localStorage.setItem('tema', novo);
+      atualizarBotao();
+      redesenharDiagramas();
+    });
+    atualizarBotao();
+
     // Configuração do Docsify: lê os .md direto do repositório e monta o menu lateral.
     window.$docsify = {
       name: 'Trilha Staff/Principal',
@@ -32,6 +151,7 @@
               var div = document.createElement('div');
               div.className = 'mermaid';
               div.textContent = pre.textContent; // texto puro do diagrama
+              div.setAttribute('data-src', pre.textContent); // guarda o original para trocar de tema
               pre.replaceWith(div);
             });
             mermaid.run({ querySelector: '.mermaid' });
@@ -44,7 +164,17 @@
   <!-- Núcleo do Docsify, busca e Mermaid (diagramas dos estudos) -->
   <script src="https://cdn.jsdelivr.net/npm/docsify@4"></script>
   <script src="https://cdn.jsdelivr.net/npm/docsify@4/lib/plugins/search.min.js"></script>
+  <!-- Linguagens extras do Prism (realce de sintaxe) usadas nos estudos -->
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-bash.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-typescript.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-yaml.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-json.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-sql.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-python.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-docker.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-hcl.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-go.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
-  <script>mermaid.initialize({ startOnLoad: false });</script>
+  <script>iniciarMermaid();</script>
 </body>
 </html>
