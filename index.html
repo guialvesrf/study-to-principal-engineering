@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trilha de estudo: Staff/Principal Engineer</title>
+  <!-- Tema claro do Docsify (CDN) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/docsify@4/lib/themes/vue.css">
+</head>
+<body>
+  <div id="app">Carregando a trilha...</div>
+
+  <script>
+    // Configuração do Docsify: lê os .md direto do repositório e monta o menu lateral.
+    window.$docsify = {
+      name: 'Trilha Staff/Principal',
+      repo: '',                  // sem botão de repositório
+      homepage: 'README.md',     // página inicial
+      loadSidebar: true,         // usa o arquivo _sidebar.md
+      subMaxLevel: 2,            // mostra títulos de nível 2 dentro de cada estudo
+      auto2top: true,            // volta ao topo ao trocar de página
+      search: {                  // busca por texto em todos os estudos
+        placeholder: 'Buscar nos estudos',
+        noData: 'Nada encontrado',
+        depth: 2
+      },
+      plugins: [
+        // Plugin próprio: troca cada bloco ```mermaid por um diagrama renderizado.
+        function (hook) {
+          hook.doneEach(function () {
+            document.querySelectorAll('pre[data-lang="mermaid"]').forEach(function (pre) {
+              var div = document.createElement('div');
+              div.className = 'mermaid';
+              div.textContent = pre.textContent; // texto puro do diagrama
+              pre.replaceWith(div);
+            });
+            mermaid.run({ querySelector: '.mermaid' });
+          });
+        }
+      ]
+    };
+  </script>
+
+  <!-- Núcleo do Docsify, busca e Mermaid (diagramas dos estudos) -->
+  <script src="https://cdn.jsdelivr.net/npm/docsify@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify@4/lib/plugins/search.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>mermaid.initialize({ startOnLoad: false });</script>
+</body>
+</html>
